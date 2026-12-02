@@ -100,8 +100,8 @@ public:
         buffer = std::make_unique<tf2_ros::Buffer>(this->get_clock());
         tf_listener = std::make_shared<tf2_ros::TransformListener>(*buffer);
 
-        final_non_ground_points = std::make_shared<pcl::PointCloud<PointType>>(); 
-        final_ground_points = std::make_shared<pcl::PointCloud<PointType>>(); 
+        final_non_ground_points.reset(new pcl::PointCloud<PointType>()); 
+        final_ground_points.reset(new pcl::PointCloud<PointType>()); 
     }
 
 private:
@@ -206,10 +206,10 @@ private:
         if (robot_frame != velo_frame){
             Eigen::Affine3f transformEigen = tf2::transformToEigen(tf.transform).cast<float>();
             pcl::transformPointCloud(input_cloud, transformed_cloud, transformEigen);
-            input_cloud_ptr = std::make_shared<typename pcl::PointCloud<PointType>>(transformed_cloud);
+            input_cloud_ptr.reset(new pcl::PointCloud<PointType>(transformed_cloud));
         }
         else{
-            input_cloud_ptr = std::make_shared<typename pcl::PointCloud<PointType>>(input_cloud);
+            input_cloud_ptr.reset(new pcl::PointCloud<PointType>(input_cloud));
         }
 
         tf2::Quaternion robot_in_gravity(0,0,0,1);
